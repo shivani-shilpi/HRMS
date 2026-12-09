@@ -1,0 +1,43 @@
+<p>Hi <%= @team_lead.first_name %>,</p>
+
+<p>
+  <%= @ticket.user.full_name %> has created a new support ticket. Here are the details:
+</p>
+
+<table style="border-collapse: collapse; width: 100%;">
+  <tr>
+    <td style="padding: 8px; font-weight: bold;">Title:</td>
+    <td style="padding: 8px;"><%= @ticket.title %></td>
+  </tr>
+  <tr>
+    <td style="padding: 8px; font-weight: bold;">Description:</td>
+    <td style="padding: 8px;"><%= @ticket.description %></td>
+  </tr>
+</table>
+
+<p>Regards,<br>Your Support Team</p>
+
+<hr style="margin: 40px 0; border: none; border-top: 1px solid #eee;">
+<!-- Signature block -->
+<div style="font-size: 13px; color: #555; line-height: 1.6;">
+  <strong>Pooja Desai – HR Manager</strong><br>
+  <a href="mailto:pooja.desai@techcronus.com" style="color: #007bff; text-decoration: none;">pooja.desai@techcronus.com</a><br>
+  T: +91 82000 10948<br>
+  <span style="font-weight: bold;">Techcronus Business Solutions</span><br>
+  <a href="https://www.techcronus.com" target="_blank" style="color: #007bff; text-decoration: none;">www.techcronus.com</a><br>
+
+  <div style="margin: 10px 0;">
+      <!-- Needed to fix Image load -->
+      <!-- <img src="https://yourdomain.com/path/to/outlook-signature.png" alt="" width="120" height="40" style="display: block;"> -->
+  </div>
+
+  <!-- Social media icons -->
+  <div style="margin-top: 10px;">
+    <a href="https://www.linkedin.com/company/techcronus/" target="_blank" style="margin-right: 10px;">
+      <img src="https://cdn-icons-png.flaticon.com/24/145/145807.png" alt="LinkedIn" style="vertical-align: middle;">
+    </a>
+    <a href="https://twitter.com/techcronus" target="_blank">
+      <img src="https://cdn-icons-png.flaticon.com/24/145/145812.png" alt="Twitter" style="vertical-align: middle;">
+    </a>
+  </div>
+</div>

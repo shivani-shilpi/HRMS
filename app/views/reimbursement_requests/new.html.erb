@@ -1,0 +1,3 @@
+<%= form_with model: @reimbursement_request, data: { turbo: false }, class: "space-y-6" do |form| %>
+  <%= render "view_edit", reimbursement_request: @reimbursement_request, form: form, page_type: "new" %>
+<% end %>

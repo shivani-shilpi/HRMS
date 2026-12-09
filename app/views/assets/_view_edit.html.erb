@@ -1,0 +1,258 @@
+<div class="container mx-auto px-6">
+  <div class="bg-white shadow-xl rounded-1xl overflow-hidden">
+    <div class="flex items-center justify-between  bg-gray-200 px-6 py-4 border-b">
+			<h2 class="text-xl font-semibold text-gray-600"><%= page_type == "edit" ? "Update Asset" : page_type == "new" ? "Create Asset" : "Asset Information" %></h2>
+      <div class="flex justify-end space-x-4">
+				<% if page_type == "view" && (current_user.admin? || current_user.hr?) %>
+					<div>
+						<%= link_to asset_asset_assignments_path(asset), class: "inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium border border-gray-300 shadow-sm transition duration-150" do %>
+							<i class="fas fa-history text-gray-700" aria-hidden="true"></i>
+							<span>View Assignment History</span>
+							<span class="sr-only">(history icon)</span>
+						<% end %>
+					</div>
+				<% else %>
+					<div>
+            <% if page_type == "edit" || page_type == "new" %>
+              <%= button_tag type: 'submit',
+                  class: "inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-600 px-5 py-3 rounded-md font-semibold shadow-sm transition duration-200" do %>
+                <i class="fas fa-user-edit" aria-hidden="true"></i>
+                <span><%= page_type == "edit" ? "Update Asset" : "Create Asset" %></span>
+              <% end %>
+            <% end %>
+          </div>
+				<% end %>  
+			  <div>
+				<%= link_to assets_path, data: { turbo: false },
+							class: "inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-600 px-5 py-3 rounded-md font-semibold shadow-sm transition duration-200" do %>
+					<i class="fas fa-arrow-left" aria-hidden="true"></i>
+					<span>Back to Assets</span>
+				<% end %>
+			  </div>
+		  </div>
+    </div>
+    <div class="p-6 space-y-8">
+       <%= render 'shared/form_errors', object: @asset %>
+      <div>
+        <div>
+          <h2 class="text-xl font-semibold text-gray-600 mb-4 border-b pb-2">Basic Information</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+							<% if page_type == "edit" || page_type == "new" %>
+                <%= form.label :unique_id, "Unique ID <span class='text-red-500'>*</span>".html_safe, class: "text-gray-600 font-semibold uppercase tracking-wide" %>
+								<%= form.text_field :unique_id, required: true, class: "w-full text-gray-600 px-4 py-2 border border-gray-400 rounded-md" %>
+							<% else %>
+                <label class="text-gray-600 font-semibold uppercase tracking-wide">Unique ID</label>
+								<p class="text-gray-600 text-base mt-1"><%= asset.unique_id %></p>
+							<% end %>
+            </div>
+            <div>
+              <% if page_type == "edit" || page_type == "new"%>
+                <%= form.label :name, "Asset Name <span class='text-red-500'>*</span>".html_safe, class: "text-gray-600 font-semibold uppercase tracking-wide" %>
+								<%= form.text_field :name, class: "w-full text-gray-600 px-4 py-2 border border-gray-400 rounded-md" %>
+							<% else %>
+                <label class="text-gray-600 font-semibold uppercase tracking-wide">Asset Name</label>
+								<p class="text-gray-600 text-base mt-1"><%= asset.name&.camelcase %></p>
+							<% end %>
+            </div>
+            <div>
+							<% if page_type == "edit" || page_type == "new"%>
+                <%= form.label :asset_category_id, "Asset Category <span class='text-red-500'>*</span>".html_safe, class: "text-gray-600 font-semibold uppercase tracking-wide" %>
+								<%= form.collection_select :asset_category_id, @asset_categories, :id, :name,
+										{ prompt: "Select Category" },
+										{ required: true, class: "mt-1 block w-full px-3 py-2 border border-gray-400 rounded-md shadow-sm sm:text-sm focus:ring-gray-500 focus:border-gray-500 text-gray-600" }
+								%>
+							<% else %>
+                <label class="text-gray-600 font-semibold uppercase tracking-wide">Asset Category</label>
+								<p class="text-gray-600 text-base mt-1"><%= asset.asset_category.name&.camelcase %></p>
+							<% end %>
+            </div>
+            <div>
+              <label class="text-gray-600 font-semibold uppercase tracking-wide">Brand</label>
+							<% if page_type == "edit" || page_type == "new"%>
+								<%= form.text_field :brand, class: "w-full text-gray-600 px-4 py-2 border border-gray-400 rounded-md" %>
+							<% else %>
+								<p class="text-gray-600 text-base mt-1"><%= asset.brand&.camelcase %></p>
+							<% end %>
+            </div>
+            <div>
+              <label class="text-gray-600 font-semibold uppercase tracking-wide">Model</label>
+							<% if page_type == "edit" || page_type == "new"%>
+								<%= form.text_field :model, class: "w-full text-gray-600 px-4 py-2 border border-gray-400 rounded-md" %>
+							<% else %>
+								<p class="text-gray-600 text-base mt-1"><%= asset.model&.camelcase || '' %></p>
+							<% end %>
+            </div>
+            <div>
+              <label class="text-gray-600 font-semibold uppercase tracking-wide">Specifications</label>
+              <% if page_type == "edit" || page_type == "new"%>
+								<%= form.text_area :specifications, rows: 3, class: "w-full text-gray-600 px-4 py-2 border border-gray-400 rounded-md whitespace-pre-line" %>
+							<% else %>
+								<p class="text-gray-600 text-base mt-1 whitespace-pre-line"><%= asset.specifications&.camelcase || '' %></p>
+							<% end %>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="text-xl font-semibold text-gray-600 mt-4 mb-4 border-b pb-2">Technical Details</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+              <label class="text-gray-600 font-semibold uppercase tracking-wide">Serial Number</label>
+              <% if page_type == "edit" || page_type == "new"%>
+								<%= form.text_field :serial_number, class: "w-full text-gray-600 px-4 py-2 border border-gray-400 rounded-md" %>
+							<% else %>
+								<p class="text-gray-600 text-base mt-1"><%= asset.serial_number.presence || '' %></p>
+							<% end %>
+            </div>
+            <div>
+              <label class="text-gray-600 font-semibold uppercase tracking-wide">Location</label>
+              <% if page_type == "edit" || page_type == "new"%>
+								<%= form.text_field :location, class: "w-full text-gray-600 px-4 py-2 border border-gray-400 rounded-md" %>
+							<% else %>
+								<p class="text-gray-600 text-base mt-1"><%= asset.location&.camelcase || '' %></p>
+							<% end %>
+            </div>
+            <div>
+              <label class="text-gray-600 font-semibold uppercase tracking-wide">Purchase Date</label>
+              <% if page_type == "edit" || page_type == "new"%>
+								<div class="relative">
+                  <%= form.date_field :purchase_date, data: { controller: "flatpickr" }, class: "w-full text-gray-600 pl-8 py-2 border border-gray-400 rounded-md" %>
+                  <div class="absolute inset-y-0 left-0 pl-3 text-gray-700 flex items-center pointer-events-none">
+                    <i class="fas fa-calendar-alt mr-2"></i>
+                  </div>
+                </div>
+							<% else %>
+								<p class="text-gray-600 text-base mt-1"><%= asset.purchase_date ? asset.purchase_date.strftime('%B %d, %Y') : '' %></p>
+							<% end %>
+            </div>
+            <div>
+              <label class="text-gray-600 font-semibold uppercase tracking-wide">Warranty Expiry</label>
+							<% if page_type == "edit" || page_type == "new"%>
+               <div class="relative">
+                  <%= form.date_field :warranty_expiry, data: { controller: "flatpickr" }, class: "w-full text-gray-600 pl-8 py-2 border border-gray-400 rounded-md" %>
+                  <div class="absolute inset-y-0 left-0 pl-3 text-gray-700 flex items-center pointer-events-none">
+                    <i class="fas fa-calendar-alt mr-2"></i>
+                  </div>
+                </div>
+							<% else %>
+								<p class="text-gray-600 text-base mt-1"><%= asset.warranty_expiry ? asset.warranty_expiry.strftime('%B %d, %Y') : '' %></p>
+							<% end %>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="text-xl font-semibold text-gray-600 mb-4 mt-8 border-b pb-2">Assignment & Status</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div>
+								<% if page_type == "edit"%>
+                  <%= form.label :status, "Asset Status <span class='text-red-500'>*</span>".html_safe, class: "text-gray-600 font-semibold uppercase tracking-wide" %>
+								  <% if asset.status == "assigned" %>
+                    <p class="text-gray-600 text-base mt-1"><%= asset.status&.humanize %></p>
+                  <% else %>
+                    <%= form.select :status, Asset.statuses.keys.reject { |key| key == "assigned" }.map { |key| [key.humanize, key] },
+										{}, class: "mt-1 block w-full px-3 py-2 border border-gray-400 rounded-md shadow-sm sm:text-sm focus:ring-gray-500 focus:border-gray-500 text-gray-600" %>
+								  <% end %>
+                    <% elsif page_type == "view" %>
+                  <label class="text-gray-600 font-semibold uppercase tracking-wide">Asset Status</label>
+                  <p class="text-gray-600 text-base mt-1"><%= asset.status&.humanize %></p>
+                <% elsif page_type == "new" %>
+                  <%= form.label :status, "Asset Status <span class='text-red-500'>*</span>".html_safe, class: "text-gray-600 font-semibold uppercase tracking-wide" %>
+                  <%= form.select :status, Asset.statuses.keys.reject { |key| key == "assigned" }.map { |key| [key.humanize, key] },
+										{}, class: "mt-1 block w-full px-3 py-2 border border-gray-400 rounded-md shadow-sm sm:text-sm focus:ring-gray-500 focus:border-gray-500 text-gray-600" %>
+                <% end %>
+              </div>
+              <% if page_type == "view"%>
+                <div>
+                  <% if asset.current_assignment.present? %>
+                    <label class="text-gray-600 font-semibold uppercase tracking-wide">Assigned To</label>
+                    <p class="text-gray-600 text-base mt-1"><%= asset.current_assignment.present? ? asset.current_assignment.user.full_name&.camelcase : '' %></p>
+                  <% end %>
+                </div>
+              <% end %>
+              <div>
+                <label class="text-gray-600 font-semibold  uppercase tracking-wide">Condition</label>
+								<% if page_type == "edit" || page_type == "new" %>
+									<%= form.select :condition, options_for_select(["New", "Good", "Damaged"], asset.condition), { prompt: "Select Condition" }, class: "mt-1 block w-full px-3 py-2 border border-gray-400 rounded-md shadow-sm sm:text-sm focus:ring-gray-500 focus:border-gray-500 text-gray-600" %>
+								<% else %>
+                  <p class="text-gray-600 text-base mt-1"><%= asset.condition&.camelcase %></p>
+								<% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+        <% if page_type == "view" && (current_user.admin? || current_user.hr?) %>
+          <div>
+            <h2 class="text-xl font-semibold text-gray-600 mb-4 border-b pb-2">Assign / Unassign Assets</h2>
+            <div data-controller="toggle" class="px-4 py-6">
+              <!-- Toggle Buttons -->
+              <div class="flex gap-4 mb-6">
+                <% if asset.status == "available" || asset.status == "in_maintenance" %>
+                  <button type="button" data-action="click->toggle#showAssign" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 font-semibold font-medium">
+                    <i class="fas fa-user-plus mr-1"></i>Assign Asset
+                  </button>
+                <% elsif asset.status == "assigned" %>
+                  <button type="button" data-action="click->toggle#showUnassign" class="bg-gray-600 text-white px-4 py-2 rounded hover:bg-gray-700 font-semibold font-medium">
+                    <i class="fas fa-user-minus mr-1"></i>Unassign Asset
+                  </button>
+                <% end %>
+              </div>
+
+              <%# Assign Form %>
+              <% if asset.status == "available" || asset.status == "in_maintenance" %>
+                <div data-toggle-target="assignSection" class="hidden">
+                  <div class="bg-white p-6 border max-w-xl mx-auto">
+                    <h3 class="text-xl font-semibold text-gray-600 mb-4">Assign Asset: <%= asset.name&.camelcase %></h3>
+
+                    <%= form_with url: asset_asset_assignments_path(asset), method: :post, local: true do |f| %>
+                      <div class="mb-4">
+                        <%= label_tag :user_id, "Select User", class: "block font-semibold font-medium text-gray-600 mb-1" %>
+                        <%= select_tag :user_id, options_from_collection_for_select(users, :id, :full_name), prompt: "Choose a user", required: true, class: "w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-gray-500 focus:border-gray-500 sm:text-sm text-gray-600" %>
+                      </div>
+
+                      <div class="mb-4">
+                        <%= label_tag :comments, "Comments (optional)", class: "block font-semibold font-medium text-gray-600 mb-1" %>
+                        <%= text_area_tag :comments, nil, rows: 3, class: "w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-gray-500 focus:border-gray-500 sm:text-sm text-gray-600" %>
+                      </div>
+
+                      <div class="flex justify-end">
+                        <%= submit_tag "Assign Asset", class: "bg-gray-600 hover:bg-gray-700 text-white px-5 py-2 rounded-md font-semibold font-medium shadow-sm" %>
+                      </div>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+
+              <%# Unassign Form %>
+              <% if asset.status == "assigned" && asset_assignment.present? %>
+                <div data-toggle-target="unassignSection" class="hidden">
+                  <div class="bg-white p-6 border max-w-md mx-auto mt-4">
+                    <h3 class="text-xl font-semibold text-gray-600 mb-4">Confirm Unassign</h3>
+
+                    <%= form_with(model: asset_assignment, url: unassign_asset_path(asset), method: :patch, local: true) do |form| %>
+                      <div class="mb-4">
+                        <%= form.label :status, "New Status", class: "block font-semibold font-medium text-gray-600 mb-1" %>
+                        <%= form.select :status, options_for_select(Asset.statuses.keys.reject { |s| s == "assigned" }, asset.status), {}, class: "w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-gray-500 text-gray-600" %>
+                      </div>
+
+                      <div class="mb-4">
+                        <%= form.label :condition, 'New Condition', class: "block text-sm font-medium text-gray-700 mb-1" %>
+                        <%= form.select :condition, options_for_select(["New", "Good", "Damaged"]),
+                          { prompt: "Select Condition" }, class: "w-full mt-1 p-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" %>
+                      </div>
+
+                      <div class="flex justify-end">
+                        <%= form.submit "Unassign Asset", class: "bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md font-semibold font-medium" %>
+                      </div>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>  
+      </div>
+    </div>
+  </div>
+</div>

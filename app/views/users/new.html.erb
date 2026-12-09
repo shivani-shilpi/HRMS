@@ -1,0 +1,3 @@
+<%= form_with model: @user, data: { turbo: false }, class: "space-y-6" do |form| %>
+  <%= render "view_edit", user: @user, form: form, page_type: "new" %>
+<% end %>

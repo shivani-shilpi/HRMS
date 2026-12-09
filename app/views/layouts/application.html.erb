@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+  <head>
+  <%= render 'layouts/header' %>
+    <title><%= content_for(:title) || "App" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="keywords" content="tailwind,tailwindcss,tailwind css,css,starter template,free template,admin templates, admin template, admin dashboard, free tailwind templates, tailwind example">
+   
+   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body style="background: #f7fafc; min-height: 100vh; font-family: 'Roboto', sans-serif;">
+    <% if user_signed_in? %>
+      <div class="flex flex-1">
+        <%= render 'layouts/sidebar' %>
+        <main class="bg-white-300 flex-1 p-3 overflow-hidden", style="margin-left: 18%; margin-top: 60px; padding-bottom: 60px;">
+          <div class="w-full flex justify-center mt-4">
+            <div class="w-full max-w-md text-center">
+              <% if flash[:alert] %>
+                <div class="flash-message bg-gray-100 border border-yellow-400 text-yellow-800 text-xs px-2 py-1 rounded-sm mb-1 shadow-sm">
+                  <%= flash[:alert] %>
+                </div>
+              <% end %>
+              <% if flash[:error] %>
+                <div class="flash-message bg-gray-100 border border-red-400 text-red-800 text-xs px-2 py-1 rounded-sm mb-1 shadow-sm">
+                  <%= flash[:error] %>
+                </div>
+              <% end %>
+              <% if flash[:notice] %>
+                <div class="flash-message bg-green-50 border border-green-300 text-green-800 text-xs px-2 py-1 rounded-sm mb-1 shadow-sm">
+                  <%= flash[:notice] %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+          <%= yield %>
+        </main>
+      </div>
+    <% else %>  
+      <div class="flex flex-1">
+        <% if user_signed_in? %>
+        <main class="flex-1 p-3 overflow-hidden">
+        <% else %>
+          <main class="flex-1 p-0 overflow-hidden">
+        <% end %>
+          <%= yield %>
+        </main>
+      </div>
+    <% end %>
+
+  </body>
+
+  <%= render 'layouts/footer' %>
+</html>
+
+<script>
+  document.addEventListener("turbo:load", () => {
+    // Flash message auto-hide
+    setTimeout(() => {
+      document.querySelectorAll(".flash-message").forEach(el => {
+        el.classList.add("opacity-0", "pointer-events-none");
+        setTimeout(() => el.classList.add("invisible"), 500);
+      });
+    }, 5000);
+  });
+</script>

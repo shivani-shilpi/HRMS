@@ -1,0 +1,32 @@
+# Use the official Ruby image from Docker Hub
+FROM ruby:3.2.3
+
+# Set the working directory inside the container
+WORKDIR /usr/src/app
+
+# Install system dependencies required for Rails and PostgreSQL
+RUN apt-get update -qq && apt-get install -y \
+  nodejs \
+  yarn \
+  build-essential \
+  libpq-dev \
+  libmariadb-dev \
+  && rm -rf /var/lib/apt/lists/*
+
+# Copy the Gemfile and Gemfile.lock before installing gems
+COPY Gemfile Gemfile.lock ./
+
+# Install bundler to manage Ruby gems
+RUN gem install bundler
+
+# Install the Ruby gems
+RUN bundle install
+
+# Copy the rest of the application code
+COPY . .
+
+# Expose port 3000 for the Rails server
+EXPOSE 3000
+
+# Set the default command to start the Rails server
+CMD ["rails", "server", "-b", "0.0.0.0"]

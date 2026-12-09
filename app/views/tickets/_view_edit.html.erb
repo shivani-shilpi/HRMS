@@ -1,0 +1,326 @@
+<div class="container mx-auto px-6">
+  <div class="bg-white shadow-xl rounded-1xl overflow-hidden">
+    <div class="flex items-center justify-between bg-gray-200 px-6 py-4 border-b">
+      <h2 class="text-xl font-semibold text-gray-600">Ticket Details</h2>
+      <div class="flex justify-end space-x-4">
+        <div>
+          <% if page_type == "edit" || page_type == "new"%>
+            <%= button_tag type: 'submit',
+                class: "inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-600 px-5 py-3 rounded-md font-semibold shadow-sm transition duration-200" do %>
+              <i class="fas fa-user-edit" aria-hidden="true"></i>
+              <span><%= page_type == "edit" ? "Update" : "Create" %></span>
+            <% end %>
+          <% end %>
+        </div>
+        <% if page_type == "view" %>
+          <%= link_to edit_ticket_path(ticket), data: { turbo: false }, class: "inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-lg font-semibold font-medium border border-gray-300 shadow-sm transition duration-150" do %>
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            <span>Update Ticket</span>
+          <% end %>
+        <% end %>
+        <%= link_to tickets_path, data: { turbo: false },
+            class: "inline-flex items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-lg font-semibold font-medium border border-gray-300 shadow-sm transition duration-150" do %>
+          <i class="fas fa-arrow-left" aria-hidden="true"></i>
+          <span>Back to Tickets</span>
+        <% end %>
+      </div>
+    </div>
+    <div class="p-6 space-y-8">
+      <div>
+        <div>
+          <h2 class="text-xl font-semibold text-gray-600 mb-4 border-b pb-2">General Details</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <% if page_type == "edit" || page_type == "new" %>
+              <%= render 'shared/form_errors', object: @ticket %>
+            <% end %>
+            <div>
+              <% if page_type == "edit" || page_type == "new" %>
+                <%= form.label :title, "Title <span class='text-red-600'>*</span>".html_safe, class: "text-gray-600 font-semibold uppercase tracking-wide" %>
+                <%= form.text_field :title, required: true, class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-gray-500 focus:border-gray-500 sm:text-sm text-gray-600" %>
+              <% else %>
+                <label class="text-gray-600 font-semibold uppercase tracking-wide">Title</label>
+                <p class="text-gray-600 text-base mt-1"><%= @ticket.title&.camelcase %></p>
+              <% end %>
+            </div>
+
+            <div data-controller="read-more" >
+              <label class="text-gray-600 font-semibold uppercase tracking-wide">Description</label>
+              <% if page_type == "edit" || page_type == "new" %>
+                <%= form.text_area :description, class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-gray-500 focus:border-gray-500 sm:text-sm text-gray-600" %>
+              <% else %>
+              <br/>
+              <div class="text-gray-600 text-base mt-1 inline">
+                <span data-read-more-target="content"><%= @ticket.description&.camelcase %></span>
+                <button type="button" data-action="click->read-more#toggle" data-read-more-target="toggle" class="text-sm text-blue-600 hover:underline ml-1 focus:outline-none hidden"> Read more </button>
+              </div>
+              <% end %>
+            </div>
+   
+            <div>
+              <% if page_type == "edit" || page_type == "new" %>
+                <%= form.label :priority, "Priority <span class='text-red-500'>*</span>".html_safe, class: "text-gray-600 font-semibold uppercase tracking-wide" %>
+                <%= form.select :priority, Ticket.priorities.keys.sort.map { |priority| [priority.capitalize, priority] }, { prompt: 'Select Priority' }, required: true, class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-gray-500 focus:border-gray-500 sm:text-sm text-gray-600" %>
+              <% else %>
+                <label class="text-gray-600 font-semibold uppercase tracking-wide">Priority</label>
+                <p class="text-gray-600 text-base mt-1"><%= @ticket.priority&.camelcase %></p>
+              <% end %>
+            </div>
+
+            <div>
+              <% if page_type == "edit" || page_type == "new" %>
+                <%= form.label :category, "Category <span class='text-red-500'>*</span>".html_safe, class: "text-gray-600 font-semibold uppercase tracking-wide" %>
+                <%= form.select :category, Ticket.categories.keys.sort.map { |category| [category.capitalize, category] }, { prompt: 'Select Category' }, required: true, class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-gray-500 focus:border-gray-500 sm:text-sm text-gray-600" %>
+              <% else %>
+                <label class="text-gray-600 font-semibold uppercase tracking-wide">Category</label>
+                <p class="text-gray-600 text-base mt-1"><%= @ticket.category&.camelcase %></p>
+              <% end %>
+            </div>
+
+            <div>
+              <% if (page_type == "edit") %> 
+                <% if (current_user.hr? || current_user.admin?) %>
+                  <div>
+                    <%= form.label :status, "Status <span class='text-red-500'>*</span>".html_safe, class: "block text-sm font-medium text-black" %>
+                    <%= form.select :status, Ticket.statuses.keys.reject { |s| %w[closed accidental].include?(s) }.sort.map { |status| [status.humanize, status] }, { prompt: "Select Status" }, required: true, class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-gray-500 focus:border-gray-500 sm:text-sm text-gray-700", id: "status-select" %>                  </div>
+                <% else %>
+                  <% status_options = [] %>
+                  <% if ticket.status == "resolved" %>
+                    <% status_options = [["Closed", "closed"], ["Reopen", "reopen"], ["Resolved", "resolved"]] %>
+                  <% elsif ticket.status == "open" %>
+                    <% status_options = [["Accidental", "accidental"], ["Open", "open"]] %>
+                  <% elsif ticket.status == "accidental" %>
+                    <% status_options = [["Open", "open"], ["Accidental", "accidental"]] %>
+                  <% end %>
+                  <% if status_options.any? %>
+                    <div>
+                      <%= form.label :status, "Status <span class='text-red-500'>*</span>".html_safe, class: "block text-sm font-medium text-black" %>
+                      <%= form.select :status, status_options, 
+                          { prompt: "Select Status" }, 
+                          { required: true, class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm text-gray-700"} %>
+                    </div>
+                  <% end %>
+                <% end %>
+              <% elsif page_type == "new" %>  
+                <% if (current_user.hr? || current_user.admin?) %> 
+                  <%= form.label :status, "Status <span class='text-red-500'>*</span>".html_safe, class: "text-gray-600 font-semibold uppercase tracking-wide" %>
+                  <%= form.select :status, Ticket.statuses.keys.sort.map { |status| [status.humanize, status] }, { prompt: "Select Status" }, required: true, class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-gray-500 focus:border-gray-500 sm:text-sm text-gray-600", id: "status-select" %>
+                <% else %>
+                 
+                <% end %>
+              <% else %>  
+                <label class="text-gray-600 font-semibold uppercase tracking-wide">Status</label>
+                <p class="text-gray-600 text-base mt-1"><%= @ticket.status %></p>
+              <% end %>
+            </div>
+            
+            <% if page_type == "edit" || page_type == "new" %>
+              <div id="rejection-reason-field" class=" hidden">
+                <%= form.label :rejection_reason, "Rejection Reason <span class='text-red-500'>*</span>".html_safe, class: "text-gray-600 font-semibold uppercase tracking-wide" %>
+                <%= form.text_field :rejection_reason, class: "mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-gray-500 focus:border-gray-500 sm:text-sm text-gray-700" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+
+        <% if page_type == "view" %>
+          <div>
+            <h2 class="text-xl font-semibold text-gray-600 mb-4 mt-2 border-b pb-2">Assignment & Status</h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <p class="font-semibold text-gray-600 mb-1">Assigned To</p>
+                    <p class="text-gray-600">
+                      <%= @ticket.assigned_user&.email %>
+                    </p>
+                  </div>
+                </div>
+                <% if (current_user.admin? || current_user.hr?) %>
+                  <% @hr_or_admin_users = User.where(role: ['hr', 'admin']) %>
+                  <%= form_with(model: @ticket, url: assign_ticket_path(@ticket), method: :patch, local: true) do |form| %>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-end ">
+                      <div>
+                        <label class="block font-semibold text-gray-600 mb-2">Assign to</label>
+                        
+                          <%= form.select :assigned_user_id,
+                            options_from_collection_for_select(@hr_or_admin_users, :id, :email, @ticket.assigned_user_id),
+                            { include_blank: 'Select User' }, required: true,
+                            class: 'block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-gray-500 focus:outline-none font-semibold text-gray-600 bg-white' %>
+                        </div>
+                    
+                      <div>
+                        <%= form.submit 'Assign',
+                            class: 'inline-flex items-center justify-center bg-gray-600 hover:bg-gray-700 text-white font-semibold font-medium px-6 py-2 rounded-md shadow-sm transition duration-200' %>
+                      </div>
+                    </div>
+                  <% end %>
+                <% end %>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h2 class="text-xl font-semibold text-gray-600 mb-6 border-b pb-2">Audit History</h2>
+            <section data-controller="audit-toggle" class="space-y-4">
+              <button data-action="click->audit-toggle#toggle"
+                      class="inline-flex focus:outline-none items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-md focus:border-gray-500 font-semibold font-medium shadow-sm transition duration-200">
+                <i class="fas fa-history text-gray-600" aria-hidden="true"></i>
+                <span>View Ticket History</span>
+              </button>
+
+              <div data-audit-toggle-target="section" class="hidden">
+                <ul class="space-y-6 mt-4 max-h-[75vh] overflow-y-auto pr-2">
+                  <% @ticket.audits.each do |audit| %>
+                    <li class="border-b border-gray-300 pb-4 font-semibold text-gray-600">
+                      <p class="mb-2">
+                        <span class="font-semibold text-indigo-600"><%= audit.action.capitalize %></span>
+                        by <span class="text-gray-600 font-medium"><%= audit.user&.email || 'System' %></span><br>
+                        <span class="text-xs text-gray-500"><%= audit.created_at.strftime('%B %d, %Y') %></span>
+                      </p>
+                      <ul class="ml-4 list-disc list-inside font-semibold text-gray-600 space-y-1">
+                        <% audit.audited_changes.each do |field, change| %>
+                          <% if change.is_a?(Array) && change.length == 2 %>
+                            <li>
+                              
+                              <% if field == "assigned_user_id" %>
+                                <%= "Assigned User" %>:
+
+                                <span class="text-red-500"><%= User.find_by(id: change[0])&.email || 'nil' %></span>
+                                →
+                                <span class="text-green-600"><%= User.find_by(id: change[1])&.email || 'nil' %></span>
+                              <% elsif field == "priority" %>
+                                <%= field.capitalize %>:
+                                <span class="text-red-500"><%= Ticket.priorities.key(change[0]) %></span>
+                                →
+                                <span class="text-green-600"><%= Ticket.priorities.key(change[1]) %></span> 
+                              <% elsif field == "status" %>
+                              <%= field.capitalize %>:
+                                <span class="text-red-500"><%= Ticket.statuses.key(change[0]) %></span>
+                                →
+                                <span class="text-green-600"><%= Ticket.statuses.key(change[1]) %></span>
+                              <% else %>
+                              <%= field.capitalize %>:
+                                <span data-controller="read-more" class="inline">
+                                  <span class="text-red-500" data-read-more-target="content"><%= change[0].presence || 'nil' %></span>
+                                  <button type="button"
+                                          data-action="click->read-more#toggle"
+                                          data-read-more-target="toggle"
+                                          class="ml-1 text-sm text-blue-600 hover:underline focus:outline-none focus:ring-0 hidden">
+                                    Read more
+                                  </button>
+                                </span>
+
+                                →
+
+                                <!-- New Value with its own Read More -->
+                                <span data-controller="read-more" class="inline">
+                                  <span class="text-green-600" data-read-more-target="content"><%= change[1].presence || 'nil' %></span>
+                                  <button type="button"
+                                          data-action="click->read-more#toggle"
+                                          data-read-more-target="toggle"
+                                          class="ml-1 text-sm text-blue-600 hover:underline focus:outline-none focus:ring-0 hidden">
+                                    Read more
+                                  </button>
+                                </span>
+                              <% end %>
+                            </li>
+                          <% end %>
+                        <% end %>
+                      </ul>
+                    </li>
+                  <% end %>
+                </ul>
+              </div>
+            </section>
+          </div>
+          
+          <div>
+            <h2 class="text-xl font-semibold text-gray-600 mb-6 border-b pb-2">Note</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div data-controller="audit-toggle" class="space-y-4">
+                <button data-action="click->audit-toggle#toggle"
+                        class="inline-flex focus:outline-none items-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-md focus:border-gray-500 font-semibold font-medium shadow-sm transition duration-200">
+                  <i class="fa fa-sticky-note" aria-hidden="true"></i>
+                  <span>View Notes</span>
+                </button>
+
+                <% if @ticket.notes.any? %>
+                  <div data-audit-toggle-target="section" class="hidden">
+                    <ul class="space-y-4 mt-2 max-h-[65vh] overflow-y-auto pr-2">
+                      <% @ticket.notes.order(created_at: :desc).each do |note| %>
+                        <li class="border-b border-gray-300 pb-4" data-controller="read-more">
+                          <strong class="text-gray-600">Note by: <%= note&.user&.email %></strong>
+                          <div class="text-gray-600 mt-2 break-words">
+                            <span data-read-more-target="content">Note: <%= note&.content.capitalize %></span>
+                            <button type="button"
+                                    data-action="click->read-more#toggle"
+                                    data-read-more-target="toggle"
+                                    class="text-sm text-blue-600 focus:outline-none hover:underline ml-1 align-baseline hidden">
+                              Read more
+                            </button>
+                          </div>
+                          <small class="text-gray-600 text-xs">Created at: <%= note&.created_at&.strftime('%B %d, %Y') %></small>
+                        </li>
+                      <% end %>
+                    </ul>
+                  </div>
+                <% else %>
+                  <p class="text-gray-500 font-semibold">No notes yet.</p>
+                <% end %>
+              </div>
+
+              <div data-controller="audit-toggle">
+                <button data-action="click->audit-toggle#toggle"
+                        class="inline-flex items-center gap-2 focus:outline-none bg-gray-100 hover:bg-gray-200 text-gray-600 px-4 py-2 rounded-md font-semibold font-medium shadow-sm transition duration-200">
+                  <i class="fas fa-plus-circle text-gray-600" aria-hidden="true"></i>
+                  <span>Add Note</span>
+                </button>
+
+                <div data-audit-toggle-target="section" class="hidden mt-4">
+                  <%= form_with(model: [ @ticket, @note ], url: create_note_ticket_path(@ticket), method: :post, local: true) do |form| %>
+                    <div class="mb-4">
+                      <%= form.label :content, 'Add Note', class: "block text-gray-600 font-medium mb-2" %>
+                      <%= form.text_area :content, class: "w-full p-3 text-gray-600 rounded-md border border-gray-300 shadow-sm", rows: 4 %>
+                    </div>
+
+                    <div>
+                      <%= form.submit 'Create Note',
+                        class: "w-full py-2 px-4 border border-transparent rounded-md shadow-lg font-semibold font-medium text-white bg-gray-600 hover:bg-gray-700 transition duration-200" %>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('turbo:load', () => {
+    const statusSelect = document.getElementById('status-select');
+    const rejectionField = document.getElementById('rejection-reason-field');
+
+    if (!statusSelect || !rejectionField) {
+      console.warn('Missing status select or rejection field');
+      return;
+    }
+
+    const toggleRejectionField = () => {
+      const value = statusSelect.value;
+      console.log("Status selected:", value); // Debugging
+      if (value === 'rejected') {
+        rejectionField.classList.remove('hidden');
+      } else {
+        rejectionField.classList.add('hidden');
+      }
+    };
+
+    // Initial load
+    toggleRejectionField();
+
+    // On change
+    statusSelect.addEventListener('change', toggleRejectionField);
+  });
+</script>

@@ -1,0 +1,72 @@
+<turbo-frame id="users_list">
+  <div class="flex flex-1 flex-col md:flex-row lg:flex-row mx-2">
+    <div class="rounded overflow-hidden shadow bg-white mx-2 w-full">
+      <div class="table-responsive">
+        <table class="min-w-full table-auto text-gray-700 text-sm">
+          <thead class="bg-gray-700 text-white">
+            <tr>
+              <th class="px-4 py-2 text-left">S.N.</th>
+              <th class="px-4 py-2 text-left"><%= sortable("first_name", "First Name") %></th>
+              <th class="px-4 py-2 text-left"><%= sortable("last_name", "Last Name") %></th>
+              <th class="px-4 py-2 text-left">Email</th>
+              <th class="px-4 py-2 text-left"><%= sortable("gender", "Gender") %></th>
+              <th class="px-4 py-2 text-left">Reporting To</th>
+
+              <th class="px-4 py-2 text-left"><%= sortable("role", "Role") %></th>
+              <th class="px-4 py-2 text-left"><%= sortable("is_active", "Is Active") %></th>
+              <th class="px-4 py-2 text-left">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if @users.present? %> 
+              
+              <% users.each_with_index do |user, i| %>
+                <tr id="user_row_<%= user.id %>" class="<%= cycle('bg-white', 'bg-gray-100') %>">
+                  <td class="px-4 py-2"><%= (users.current_page - 1) * users.limit_value + i + 1 %></td>
+                  <td class="px-4 py-2"><%= user.first_name&.capitalize %></td>
+                  <td class="px-4 py-2"><%= user.last_name&.capitalize %></td>
+                  <td class="px-4 py-2"><%= user.email %></td>
+                  <td class="px-4 py-2"><%= user.gender&.capitalize %></td>
+                  <td class="px-4 py-2"><%= user.team_lead&.full_name&.capitalize %></td>
+                  <td class="px-4 py-2"><%= user.role&.capitalize %></td>
+                  <td class="px-4 py-2"><%= user.is_active ? "Active" : "Inactive" %></td>
+                  <td class="px-4 py-2">
+                    <div class="flex">
+                      <%= link_to user_path(user), data: { turbo: false }, class: "inline-flex items-center justify-center border border-green-300 bg-white text-green-700 rounded-md p-2 hover:bg-green-300 hover:border-green-500 transition duration-200 mx-1" do %>
+                        <i class="fas fa-eye"></i>
+                      <% end %>
+
+                      <%= link_to edit_user_path(user), data: { turbo: false }, class: "inline-flex items-center justify-center border border-blue-300 bg-white text-blue-700 rounded-md p-2 hover:bg-blue-300 hover:border-blue-500 transition duration-200 mx-1" do %>
+                        <i class="fas fa-edit"></i>
+                      <% end %>
+
+                      <%= form_with(model: user, method: :delete, local: true, id: "delete-form-#{user.id}", class: "hidden") do |form| %>
+                        <%= form.submit 'Delete', class: 'hidden' %>
+                      <% end %>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+
+              <tr>
+            <% else %>
+              <tr>
+                <td colspan="100%" class="text-center py-4 text-gray-500">No users found.</td>
+              </tr>
+            <% end %>  
+
+              <td colspan="100%"> 
+                <div class="flex bg-white px-4 py-2">
+                  <%= paginate users, class: 'flex items-center space-x-6 text-white' %>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</turbo-frame>
+
+
+
