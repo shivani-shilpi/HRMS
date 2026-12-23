@@ -2,9 +2,18 @@
 # check=error=true
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
-ARG RUBY_VERSION=3.2.3
-FROM docker.io/library/ruby:$RUBY_VERSION AS base
+ARG RUBY_VERSION=3.2
+FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
+RUN apt-get update && apt-get upgrade -y && \
+    apt-get install --no-install-recommends -y default-mysql-client curl && \
+    rm -rf /var/lib/apt/lists/*
+RUN gem uninstall -i /usr/local/lib/ruby/gems/3.2.0 net-imap --all --ignore-dependencies
+
+RUN apt-get update && \
+    apt-get install --no-install-recommends -y build-essential default-libmysqlclient-dev libyaml-dev pkg-config git && \
+    rm -rf /var/lib/apt/lists/*
+    
 # Rails app lives here
 WORKDIR /rails
 
@@ -23,6 +32,10 @@ ENV RAILS_ENV="production" \
 
 # Throw-away build stage to reduce size of final image
 FROM base AS build
+
+RUN apt-get update && \
+    apt-get install --no-install-recommends -y build-essential default-libmysqlclient-dev libyaml-dev pkg-config git && \
+    rm -rf /var/lib/apt/lists/*
 
 # Install application gems from the local cache (never contacts rubygems.org)
 # COPY Gemfile Gemfile.lock ./
