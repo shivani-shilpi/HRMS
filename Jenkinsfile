@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         PATH     = "/opt/homebrew/bin:/usr/local/bin:${env.PATH}"
-        REGISTRY = 'docker.io/YOUR_DOCKERHUB_USER'
+        REGISTRY = 'docker.io/shivani2120'
         IMAGE    = "${REGISTRY}/hrms"
         TAG      = "${env.GIT_COMMIT.take(7)}"
     }
@@ -110,16 +110,33 @@ pipeline {
             }
         }
 
+        // stage('Update GitOps Repo') {
+        //     when { branch 'main' }
+        //     steps {
+        //         sshagent(['gitops-ssh']) {
+        //             sh '''
+        //                 rm -rf gitops
+        //                 git clone git@github.com:YOUR_USER/YOUR_GITOPS_REPO.git gitops
+        //                 cd gitops
+        //                 sed -i '' "s|image: .*hrms:.*|image: $IMAGE:$TAG|" k8s/deployment.yaml
+        //                 git commit -am "Deploy hrms $TAG"
+        //                 git push origin main
+        //             '''
+        //         }
+        //     }
+        // }
+
         stage('Update GitOps Repo') {
-            when { branch 'main' }
+            when { expression { env.GIT_BRANCH == 'origin/main' } }
             steps {
                 sshagent(['gitops-ssh']) {
                     sh '''
                         rm -rf gitops
-                        git clone git@github.com:YOUR_USER/YOUR_GITOPS_REPO.git gitops
+                        git clone git@github.com:shivani-shilpi/hrms-gitops.git gitops
                         cd gitops
                         sed -i '' "s|image: .*hrms:.*|image: $IMAGE:$TAG|" k8s/deployment.yaml
-                        git commit -am "Deploy hrms $TAG"
+                        git add k8s/deployment.yaml
+                        git diff --cached --quiet || git commit -m "Deploy hrms $TAG"
                         git push origin main
                     '''
                 }

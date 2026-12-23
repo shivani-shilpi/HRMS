@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hrms
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: hrms }
+  template:
+    metadata:
+      labels: { app: hrms }
+    spec:
+      containers:
+        - name: hrms
+          image: docker.io/shivani2120/hrms:latest
+          ports:
+            - containerPort: 80
+          envFrom:
+            - secretRef: { name: hrms-secrets } # RAILS_MASTER_KEY, DB settings
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hrms
+spec:
+  selector: { app: hrms }
+  ports:
+    - port: 80
+      targetPort: 80
