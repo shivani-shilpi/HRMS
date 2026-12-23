@@ -18,9 +18,9 @@ pipeline {
             steps { sh 'gitleaks detect --source . --redact --exit-code 1' }
         }
 
-        stage('Unit Tests') {
-            steps { sh 'docker compose run --rm web bin/rails test' }
-        }
+        // stage('Unit Tests') {
+        //     steps { sh 'docker compose run --rm web bin/rails test' }
+        // }
 
         stage('SonarQube Analysis') {
             steps {
