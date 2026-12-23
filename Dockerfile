@@ -9,8 +9,11 @@ FROM docker.io/library/ruby:$RUBY_VERSION AS base
 WORKDIR /rails
 
 # Install the Bundler version from the lockfile, from a local file (no download)
-COPY vendor/bundler/bundler-2.6.8.gem /tmp/bundler-2.6.8.gem
-RUN gem install --local /tmp/bundler-2.6.8.gem && rm /tmp/bundler-2.6.8.gem
+# COPY vendor/bundler/bundler-2.6.8.gem /tmp/bundler-2.6.8.gem
+# RUN gem install --local /tmp/bundler-2.6.8.gem && rm /tmp/bundler-2.6.8.gem
+
+# Install the Bundler version from the lockfile
+RUN gem install bundler -v 2.6.8
 
 # Set production environment
 ENV RAILS_ENV="production" \
@@ -22,9 +25,12 @@ ENV RAILS_ENV="production" \
 FROM base AS build
 
 # Install application gems from the local cache (never contacts rubygems.org)
+# COPY Gemfile Gemfile.lock ./
+# COPY vendor/cache vendor/cache
+# RUN bundle install --local && \
+# Install application gems
 COPY Gemfile Gemfile.lock ./
-COPY vendor/cache vendor/cache
-RUN bundle install --local && \
+RUN bundle install && \
     rm -rf ~/.bundle/ "${BUNDLE_PATH}"/ruby/*/cache "${BUNDLE_PATH}"/ruby/*/bundler/gems/*/.git && \
     bundle exec bootsnap precompile --gemfile
 
