@@ -91,7 +91,7 @@ pipeline {
         }
 
         stage('Push and Sign') {
-            when { branch 'main' }
+            when { expression { env.GIT_BRANCH == 'origin/main' } }
             steps {
                 withCredentials([
                     usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS'),
@@ -111,7 +111,7 @@ pipeline {
         }
 
         // stage('Update GitOps Repo') {
-        //     when { branch 'main' }
+        //     when { expression { env.GIT_BRANCH == 'origin/main' } }
         //     steps {
         //         sshagent(['gitops-ssh']) {
         //             sh '''
