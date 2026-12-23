@@ -22,9 +22,17 @@ pipeline {
         //     steps { sh 'docker compose run --rm web bin/rails test' }
         // }
 
+        // stage('SonarQube Analysis') {
+        //     steps {
+        //         withSonarQubeEnv('sonarqube') { sh 'sonar-scanner' }
+        //     }
+        // }
+
         stage('SonarQube Analysis') {
             steps {
-                withSonarQubeEnv('sonarqube') { sh 'sonar-scanner' }
+                withSonarQubeEnv('sonarqube') {
+                    sh 'sonar-scanner -Dsonar.login=$SONAR_AUTH_TOKEN'
+                }
             }
         }
 
