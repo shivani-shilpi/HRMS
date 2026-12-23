@@ -172,7 +172,8 @@ sshagent(['server-ssh-key']) {
 
 
 -----
-ngrok 
+## ngrok setup
+
 authtoken 3N6nh4qPHSvtGk19w3Lm5cD43Fb_5o4QMNbqFa5n3HPUqkKKT
 
 
@@ -226,5 +227,35 @@ On the free plan, the ngrok URL changes every time you restart ngrok, so you'd n
 The tunnel exposes your Jenkins to the internet. Keep your Jenkins admin password strong and don't leave the tunnel running when you're not using it.
 Webhooks need write access to the repo's settings. If the repo belongs to mmchavda and you aren't a collaborator, you can't add one. In that case use "Poll SCM" (H/2 * * * *) instead, which needs no ngrok at all.
 
+## Webhook URL updates
 
+The webhook URL only depends on ngrok, not on your code. You can push as many commits as you like and the same URL keeps working.
 
+When you DO need to update it
+
+The URL changes only when the ngrok address changes. On the free plan that happens when:
+
+you stop ngrok (close the terminal or press Ctrl+C) and start it again
+you restart your Mac
+the ngrok session expires
+
+If you run ngrok http 8080 again and the Forwarding line shows a different address, update the webhook in GitHub (repo → Settings → Webhooks → Edit → Payload URL).
+
+How to avoid updating it every time
+
+Your URL, harmonica-cork-distance.ngrok-free.dev, looks like a free static domain that ngrok assigned to your account. If so, start ngrok with it explicitly and the address stays the same:
+
+bash
+ngrok http --url=harmonica-cork-distance.ngrok-free.dev 8080
+
+You can see your domains in the ngrok dashboard under Domains. Without the --url flag, ngrok may hand out a random address instead.
+
+Checklist before you push
+
+Jenkins is running: brew services list
+ngrok is running in a terminal tab (keep it open)
+The Forwarding address matches the one in the GitHub webhook
+
+If the webhook stops working, open GitHub → Webhooks → Recent Deliveries. A timeout or "502" there usually means ngrok isn't running.
+
+Also keep in mind: when your Mac sleeps or shuts down, ngrok stops, and pushes made during that time won't trigger a build. Once you're ready for the pipeline to run all the time, Jenkins should move to a server with its own permanent address, and ngrok won't be needed.

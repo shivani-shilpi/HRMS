@@ -4,7 +4,7 @@ FROM ruby:3.2.3
 # Set the working directory inside the container
 WORKDIR /usr/src/app
 
-# Install system dependencies required for Rails and PostgreSQL
+# Install system dependencies (unchanged, so Docker keeps its cached layer)
 RUN apt-get update -qq && apt-get install -y \
   nodejs \
   yarn \
@@ -16,11 +16,11 @@ RUN apt-get update -qq && apt-get install -y \
 # Copy the Gemfile and Gemfile.lock before installing gems
 COPY Gemfile Gemfile.lock ./
 
-# Install bundler to manage Ruby gems
-RUN gem install bundler
-
-# Install the Ruby gems
-RUN bundle install
+# Install gems from the local cache (never contacts rubygems.org)
+COPY vendor/cache vendor/cache
+COPY vendor/bundler/bundler-2.6.8.gem /tmp/bundler-2.6.8.gem
+RUN gem install --local /tmp/bundler-2.6.8.gem
+RUN bundle install --local
 
 # Copy the rest of the application code
 COPY . .
@@ -28,5 +28,5 @@ COPY . .
 # Expose port 3000 for the Rails server
 EXPOSE 3000
 
-# Set the default command to start the Rails server
-CMD ["rails", "server", "-b", "0.0.0.0"]
+# Start the Rails server
+CMD ["bin/rails", "server", "-b", "0.0.0.0"]

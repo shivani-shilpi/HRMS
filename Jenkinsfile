@@ -2,57 +2,110 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME = 'hrms'
-        IMAGE_TAG  = "${env.BUILD_NUMBER}"
+        PATH     = "/opt/homebrew/bin:/usr/local/bin:${env.PATH}"
+        REGISTRY = 'docker.io/YOUR_DOCKERHUB_USER'
+        IMAGE    = "${REGISTRY}/hrms"
+        TAG      = "${env.GIT_COMMIT.take(7)}"
     }
 
     options {
         timestamps()
         disableConcurrentBuilds()
-        buildDiscarder(logRotator(numToKeepStr: '10'))
     }
 
     stages {
-        stage('Checkout') {
-            steps { checkout scm }
+        stage('Secret Scan (Gitleaks)') {
+            steps { sh 'gitleaks detect --source . --redact --exit-code 1' }
         }
 
-        stage('Build') {
-            steps { sh 'echo "BUILD COMMAND HERE"' }
+        stage('Unit Tests') {
+            steps { sh 'docker compose run --rm web bin/rails test' }
         }
 
-        stage('Test') {
-            steps { sh 'echo "TEST COMMAND HERE"' }
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('sonarqube') { sh 'sonar-scanner' }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage('SAST') {
+            parallel {
+                stage('Semgrep') {
+                    steps { sh 'semgrep scan --config p/ruby --config p/owasp-top-ten --error' }
+                }
+                stage('Brakeman') {
+                    steps { sh 'brakeman -q --no-pager -z' }
+                }
+                stage('Dependency Audit') {
+                    steps { sh 'bundle-audit check --update' }
+                }
+            }
         }
 
         stage('Docker Build') {
+            steps { sh 'docker build -t $IMAGE:$TAG .' }
+        }
+
+        stage('Image Scan (Trivy)') {
             steps {
-                sh 'docker build -t $IMAGE_NAME:$IMAGE_TAG -t $IMAGE_NAME:latest .'
+                sh 'trivy image --severity HIGH,CRITICAL --ignore-unfixed $IMAGE:$TAG'
+                sh 'trivy image --exit-code 1 --severity CRITICAL --ignore-unfixed $IMAGE:$TAG'
             }
         }
 
-        stage('Approval') {
-            when { branch 'main' }
+        stage('SBOM (Syft)') {
             steps {
-                input message: 'Deploy to production?'
+                sh 'syft $IMAGE:$TAG -o spdx-json=sbom.spdx.json'
+                archiveArtifacts artifacts: 'sbom.spdx.json'
             }
         }
 
-        stage('Deploy') {
+        stage('Push and Sign') {
             when { branch 'main' }
             steps {
-                sh '''
-                    docker stop hrms || true
-                    docker rm hrms || true
-                    docker run -d --name hrms -p 8081:8080 $IMAGE_NAME:latest
-                '''
+                withCredentials([
+                    usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS'),
+                    file(credentialsId: 'cosign-key', variable: 'COSIGN_KEY'),
+                    string(credentialsId: 'cosign-password', variable: 'COSIGN_PASSWORD')
+                ]) {
+                    sh '''
+                        echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin
+                        docker push $IMAGE:$TAG
+                        DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' $IMAGE:$TAG)
+                        cosign sign --yes --key "$COSIGN_KEY" "$DIGEST"
+                        cosign attest --yes --key "$COSIGN_KEY" --type spdxjson \
+                          --predicate sbom.spdx.json "$DIGEST"
+                    '''
+                }
+            }
+        }
+
+        stage('Update GitOps Repo') {
+            when { branch 'main' }
+            steps {
+                sshagent(['gitops-ssh']) {
+                    sh '''
+                        rm -rf gitops
+                        git clone git@github.com:YOUR_USER/YOUR_GITOPS_REPO.git gitops
+                        cd gitops
+                        sed -i '' "s|image: .*hrms:.*|image: $IMAGE:$TAG|" k8s/deployment.yaml
+                        git commit -am "Deploy hrms $TAG"
+                        git push origin main
+                    '''
+                }
             }
         }
     }
 
     post {
-        success { echo 'Pipeline succeeded' }
-        failure { echo 'Pipeline failed' }
-        always  { cleanWs() }
+        always { cleanWs() }
     }
 }

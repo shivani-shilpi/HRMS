@@ -1,32 +1,32 @@
-version: '3'
+version: "3"
 services:
   web:
     build:
-      context: ./   # Build the Docker image from the current directory
-      dockerfile: Dockerfile-dev  # Specify your Dockerfile-dev file
+      context: ./ # Build the Docker image from the current directory
+      dockerfile: Dockerfile-dev # Specify your Dockerfile-dev file
+    command: bin/rails server -b "[::]" -p 3000
     ports:
-      - "3002:3000"  # Expose port 3000 (Rails default port)
+      - "3002:3000" # Expose port 3000 (Rails default port)
     volumes:
-      - .:/usr/src/app  # Mount the current directory as a volume
+      - .:/usr/src/app # Mount the current directory as a volume
     environment:
       RAILS_ENV: development
-      MYSQL_HOST: db  # This is the MySQL container name (service name)
+      MYSQL_HOST: db # This is the MySQL container name (service name)
       MYSQL_USERNAME: root
       MYSQL_PASSWORD: eGoV062002!
       MYSQL_DATABASE: hr_management1
     depends_on:
-      - db  # Wait for the db service to be ready before starting the web service
+      - db # Wait for the db service to be ready before starting the web service
 
   db:
     container_name: HRMANAGEMENT_DB
-    image: mysql:5.7.40  # Use MySQL 5.7
+    image: mysql:5.7.40 # Use MySQL 5.7
+    platform: linux/amd64
     ports:
-      - "3308:3306"  # Expose port 3306 for MySQL
+      - "3308:3306" # Expose port 3306 for MySQL
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: eGoV062002!
-      MYSQL_DATABASE: hr_management1  # Database for the application
-      MYSQL_USER: root
-      MYSQL_PASSWORD: eGoV062002!  # Database password
+      MYSQL_DATABASE: hr_management1 # Database for the application
     volumes:
-      - ../hrmanagement-data:/var/lib/mysql  # Persist MySQL data in a local volume
+      - ../hrmanagement-data:/var/lib/mysql # Persist MySQL data in a local volume
