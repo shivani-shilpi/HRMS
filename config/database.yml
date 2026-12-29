@@ -44,14 +44,14 @@ default: &default
   encoding: utf8
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   username: <%= ENV['DATABASE_USERNAME'] || 'root' %>
-  password: <%= ENV['DATABASE_PASSWORD'] || 'eGoV062002!' %>
+  password: <%= ENV['DATABASE_PASSWORD'] || ENV['MYSQL_PASSWORD'] %>
   host: <%= ENV['DATABASE_HOST'] || 'db' %>
   port: 3306
 
 production:
   <<: *default
   database: <%= ENV['DATABASE_NAME'] || 'hr_management1' %>
-  password: <%= ENV['DATABASE_PASSWORD'] %>
+  password: <%= ENV['DATABASE_PASSWORD'] || ENV['MYSQL_PASSWORD'] %>
   host: <%= ENV['DATABASE_HOST'] %>
 
 development:

@@ -70,3 +70,7 @@ COPY --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
 COPY --from=build /rails /rails
 
 # Run as a non-root
+RUN useradd --create-home rails && mkdir -p log tmp storage && chown -R rails:rails log tmp storage db
+USER rails
+EXPOSE 3000
+CMD ["sh", "-c", "./bin/rails db:prepare && exec ./bin/rails server -b 0.0.0.0 -p 3000"]
